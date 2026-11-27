@@ -105,3 +105,9 @@ personal settings say about style. The full flow is `docs/workflow.md`.
   and `blocked` (do not start), `good first issue`. Ask before working on a ticket assigned to someone else.
 - **Writing style** in everything committed: English, no em or en dashes (use a hyphen with spaces, a colon or a new
   sentence), commit messages one line without trailers.
+
+## Tasks, ideas, roadmap
+
+Open questions and planned tasks go in `TODO.md`, ideas in `IDEAS.md`, a roadmap planned by the AI (optional) in `ROADMAP.md` (repository root; structure and rules in `~/.claude/CLAUDE.md`). All three are committed and pushed: no credentials, personal data, internal URLs, hostnames or IPs. Never implement anything from `IDEAS.md` without explicit approval.
+
+The existing `ROADMAP.md` predates this format; it stays as it is until Bert decides whether to convert it.
