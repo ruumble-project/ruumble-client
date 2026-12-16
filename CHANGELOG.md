@@ -7,6 +7,10 @@ Up to 0.33.1 Ruumble Desk was released together with Ruumble; those changes are 
 
 ## [Unreleased]
 
+### Added
+
+- A file received by tube mail says where it was saved: once the download is complete, a notice names the file and its folder, with **Open folder** (on Linux the file manager shows the file selected); a download that breaks off says so. The desk tells the page through the new signal `downloaded` and the method `openFolder`, which opens only folders of downloads of the same run (ruumble-server#38)
+
 ## [0.41.2] - 2026-11-09
 
 ### Fixed

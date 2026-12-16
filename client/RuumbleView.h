@@ -4,6 +4,7 @@
 #define MUMBLE_MUMBLE_RUUMBLE_RUUMBLEVIEW_H_
 
 #include <QtCore/QUrl>
+#include <QtCore/QVariant>
 #include <QtWebEngineWidgets/QWebEngineView>
 
 #include <functional>
@@ -29,6 +30,12 @@ public:
 	/** the page shown is the bundled City Map (and so may use the cityMap object) */
 	bool showsCityMap() const;
 	static bool isCityMap(const QUrl &url);
+
+signals:
+	/**
+	 * a download of the page is over (server#38): { url, name (the file's name as saved), folder, path, ok (complete) }
+	 */
+	void downloadFinished(const QVariantMap &download);
 
 public slots:
 	/** the core connects to this service: show its UI unless it is shown already */

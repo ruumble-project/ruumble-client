@@ -14,6 +14,13 @@
 
 #include <QtCore/QCryptographicHash>
 #include <QtCore/QDateTime>
+#include <QtCore/QFileInfo>
+#include <QtCore/QUrl>
+#include <QtGui/QDesktopServices>
+#ifdef USE_DBUS
+#	include <QtDBus/QDBusConnection>
+#	include <QtDBus/QDBusMessage>
+#endif
 #include <QtCore/QSettings>
 #include <QtGui/QTextDocumentFragment>
 #include <QtCore/QTimer>
@@ -530,6 +537,35 @@ void DeskChannel::setListenQuieter(bool on) {
 	// the user decided: the default must not undo it later
 	QSettings().setValue(kQuieterDefaulted, true);
 	setQuieter(on);
+}
+
+void DeskChannel::reportDownload(const QVariantMap &download) {
+	if (download.value(QStringLiteral("ok")).toBool()) {
+		m_downloads.insert(download.value(QStringLiteral("path")).toString());
+	}
+	if (m_allowed()) {
+		emit downloaded(download);
+	}
+}
+
+bool DeskChannel::openFolder(const QString &path) {
+	// only what this run saved: the page cannot make the client open any folder it names
+	if (!m_allowed() || !m_downloads.contains(path)) {
+		return false;
+	}
+	const QFileInfo file(path);
+#ifdef USE_DBUS
+	// file managers that follow freedesktop.org's FileManager1 (Files, Dolphin, Nemo, Caja, Thunar, ...) open the folder
+	// with the file selected; the call starts one that is not running yet
+	QDBusMessage call = QDBusMessage::createMethodCall(
+		QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("/org/freedesktop/FileManager1"),
+		QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("ShowItems"));
+	call << QStringList{ QUrl::fromLocalFile(file.absoluteFilePath()).toString() } << QString();
+	if (QDBusConnection::sessionBus().call(call, QDBus::Block, 3000).type() == QDBusMessage::ReplyMessage) {
+		return true;
+	}
+#endif
+	return QDesktopServices::openUrl(QUrl::fromLocalFile(file.absolutePath()));
 }
 
 void DeskChannel::setQuieter(bool on) {

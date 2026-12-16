@@ -170,12 +170,27 @@ RuumbleView::RuumbleView(QObject *desk, QObject *cityMap, std::function< void(co
 	m_profile->scripts()->insert(webChannelScript());
 	m_profile->scripts()->insert(compatScript());
 
-	// downloads (board files, tube mail, care export) go to the user's download folder
-	QObject::connect(m_profile, &QWebEngineProfile::downloadRequested, this, [](QWebEngineDownloadRequest *download) {
+	// downloads (board files, tube mail, care export) go to the user's download folder; when one is over, the page
+	// hears whether it arrived in full and where it was saved (server#38: "Open folder" for a received file)
+	QObject::connect(m_profile, &QWebEngineProfile::downloadRequested, this, [this](QWebEngineDownloadRequest *download) {
 		const QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
 		if (!dir.isEmpty()) {
 			download->setDownloadDirectory(dir);
 		}
+		QObject::connect(download, &QWebEngineDownloadRequest::isFinishedChanged, this, [this, download] {
+			if (!download->isFinished()) {
+				return;
+			}
+			const QString folder = download->downloadDirectory();
+			const QString name   = download->downloadFileName();
+			QVariantMap report;
+			report.insert(QStringLiteral("url"), download->url().toString());
+			report.insert(QStringLiteral("name"), name);
+			report.insert(QStringLiteral("folder"), QDir::toNativeSeparators(folder));
+			report.insert(QStringLiteral("path"), QDir::toNativeSeparators(QDir(folder).filePath(name)));
+			report.insert(QStringLiteral("ok"), download->state() == QWebEngineDownloadRequest::DownloadCompleted);
+			emit downloadFinished(report);
+		});
 		download->accept();
 	});
 

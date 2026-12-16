@@ -203,6 +203,8 @@ RuumbleIntegration::RuumbleIntegration(MainWindow *mw) : QObject(mw), m_mw(mw) {
 		m_desk->releasePage(); // a press or latch from the page that goes away must not keep transmitting (#9)
 	});
 	QObject::connect(m_view->page(), &QWebEnginePage::renderProcessTerminated, m_desk, &DeskChannel::releasePage);
+	// a download is over: the page tells where a received file went (server#38)
+	QObject::connect(m_view, &RuumbleView::downloadFinished, m_desk, &DeskChannel::reportDownload);
 	QObject::connect(m_view, &QWebEngineView::loadFinished, this, [this](bool ok) {
 		if (!ok || !m_view->showsService()) {
 			return;

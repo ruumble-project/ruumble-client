@@ -41,6 +41,11 @@
 //   methods     startListening(channelId), stopListening(channelIds), setListeningVolume(channelId, db) (-30..+12, sent
 //               to the server like Mumble's own slider), setListenQuieter(on)
 // Which rooms may be listened to (the own floor, ...) is the page's rule; the client does what it asks.
+// Downloads (server#38; absent in older clients, the page checks for openFolder):
+//   signals     downloaded(download) (a download of the page is over: { url, name (as saved, the client may have added a
+//               number), folder, path, ok (bool: it arrived in full) })
+//   methods     openFolder(path) -> bool (shows the folder of a download reported in this run in the system's file
+//               manager, the file selected where the file manager can; any other path is refused)
 // Log texts are plain text (never Mumble's HTML), so the page can show them without parsing markup.
 
 #ifndef MUMBLE_MUMBLE_RUUMBLE_DESKCHANNEL_H_
@@ -137,6 +142,10 @@ public:
 	Q_INVOKABLE void setListeningVolume(int channelId, double db);
 	Q_INVOKABLE void setListenQuieter(bool on);
 
+	Q_INVOKABLE bool openFolder(const QString &path);
+	/** a download of the page is over (RuumbleView::downloadFinished): passed on to the page as downloaded */
+	void reportDownload(const QVariantMap &download);
+
 	/** from the integration: the page reloads, leaves or crashed; lets go of everything it held */
 	void releasePage();
 
@@ -156,6 +165,7 @@ signals:
 	void listeningChanged();
 	void listenQuieterChanged();
 	void listeningRefused(int channelId, const QString &reason);
+	void downloaded(const QVariantMap &download);
 	/** the page asked for the log: it has the Desk panel (web UI 0.33.0 or newer) */
 	void panelSeen();
 	// to the integration, queued: a nested menu loop must not run inside the web channel's message handler
@@ -189,6 +199,8 @@ private:
 	/** volumes to send, collected for a moment so dragging the slider does not flood the server */
 	QHash< unsigned int, float > m_volumesToSend;
 	QTimer *m_volumeTimer = nullptr;
+	/** the files of downloads reported in this run: openFolder shows only these */
+	QSet< QString > m_downloads;
 };
 
 } // namespace ruumbledesk
