@@ -7,6 +7,10 @@ Up to 0.33.1 Ruumble Desk was released together with Ruumble; those changes are 
 
 ## [Unreleased]
 
+### Changed
+
+- Built with Ruumble 0.43.0 (submodule `server/`, plugin core 0.5.0 unchanged): one sidebar for the board, the task board and Ruumble in a box, a quiet cafeteria, and a notice when a file sent by tube mail has arrived ([what's new in 0.43.0](https://github.com/ruumble-project/ruumble-server/blob/main/docs/whats-new/0.43.0.md))
+
 ### Added
 
 - A file received by tube mail says where it was saved: once the download is complete, a notice names the file and its folder, with **Open folder** (on Linux the file manager shows the file selected); a download that breaks off says so. The desk tells the page through the new signal `downloaded` and the method `openFolder`, which opens only folders of downloads of the same run (ruumble-server#38)
